@@ -1,0 +1,29 @@
+{
+  "id": "/ladderlab/",
+  "name": "LadderLab CLP Pro",
+  "short_name": "LadderLab",
+  "description": "Treinador prático de programação Ladder IEC 61131-3 (Schneider TM221M16R/G) com temporizadores TON/TOF/TP, contadores CTU, bordas [P]/[N], analógica 4-20 mA, plantas virtuais e desafios.",
+  "start_url": "/ladderlab/",
+  "scope": "/ladderlab/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "categories": ["education", "utilities"],
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
