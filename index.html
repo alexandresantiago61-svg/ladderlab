@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>LadderLab CLP Pro — IEC 61131-3 (TM221)</title>
+  <meta name="description" content="Treinador prático de programação Ladder IEC 61131-3 (Schneider TM221M16R/G) com temporizadores TON/TOF/TP, contadores CTU, bordas [P]/[N], analógica 4-20 mA, plantas virtuais e desafios.">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-512.png">
+  <link rel="apple-touch-icon" href="./icon-512.png">
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #131f35;
+      --panel: #1a2942;
+      --border: #2a3d5c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13.5px; line-height: 1.4; min-height: 100vh; overflow-x: hidden;
+    }
+    button, select, input { font-family: inherit; color: inherit; }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 10px 12px;
+      background: rgba(11, 18, 32, 0.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: #0d1729; border: 1px solid rgba(56,189,248,0.45);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 800; color: #f8fafc; }
+    .brand span { display: block; font-size: 10.5px; color: var(--muted); }
+    .pill {
+      font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .pill.run { background: rgba(34,197,94,0.16); color: #4ade80; border-color: rgba(34,197,94,0.5); }
+    .pill.edit { background: rgba(56,189,248,0.16); color: #7dd3fc; border-color: rgba(56,189,248,0.5); }
+    .pill.pause { background: rgba(245,158,11,0.16); color: #fbbf24; border-color: rgba(245,158,11,0.5); }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 12px; padding-bottom: 40px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .card-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .card-title { font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #f1f5f9; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      min-height: 38px; padding: 6px 12px; border-radius: 9px;
+      font-weight: 700; font-size: 12.5px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--panel); color: var(--text);
+      user-select: none; transition: transform 0.08s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { min-height: 32px; padding: 4px 9px; font-size: 11.5px; border-radius: 7px; }
+    .btn-green { background: #15803d; border-color: #22c55e; color: #fff; }
+    .btn-cyan { background: #0369a1; border-color: #38bdf8; color: #fff; }
+    .btn-amber { background: #b45309; border-color: #f59e0b; color: #fff; }
+    .btn-red { background: #b91c1c; border-color: #ef4444; color: #fff; }
+    .btn-purple { background: #6b21a8; border-color: #a855f7; color: #fff; }
+
+    select, input[type="number"], input[type="text"] {
+      background: #0d1729; border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 9px; min-height: 36px; font-size: 12.5px; color: #f8fafc;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); }
+
+    .challenge-bar { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+    @media (max-width: 680px) { .challenge-bar { grid-template-columns: 1fr; } }
+    .challenge-desc {
+      margin-top: 8px; padding: 9px 11px; border-radius: 9px;
+      background: #0d1729; border-left: 3px solid var(--cyan);
+      font-size: 12.5px; color: #cbd5e1;
+    }
+
+    .alert-box {
+      padding: 9px 12px; border-radius: 10px; margin-bottom: 10px;
+      font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+    }
+    .alert-err { background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.55); color: #fca5a5; }
+    .alert-warn { background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.5); color: #fde68a; }
+    .alert-ok { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.45); color: #86efac; }
+
+    .workspace { display: grid; grid-template-columns: 1.55fr 1fr; gap: 12px; align-items: start; }
+    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
+
+    .rung-list { display: flex; flex-direction: column; gap: 10px; }
+    .rung-card { background: #0d1729; border: 1px solid var(--border); border-radius: 11px; overflow: hidden; }
+    .rung-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+      background: #142238; padding: 6px 10px; border-bottom: 1px solid var(--border);
+    }
+    .rung-num { background: #15803d; color: #fff; font-weight: 800; font-size: 11px; padding: 2px 7px; border-radius: 5px; }
+    .rung-cmt {
+      flex: 1; min-width: 120px; background: transparent !important; border: none !important;
+      padding: 2px 6px !important; min-height: 26px !important; font-size: 12px !important; color: #cbd5e1 !important;
+    }
+    .rung-body { padding: 10px 8px; overflow-x: auto; }
+    .rung-grid { display: flex; align-items: stretch; min-width: 560px; position: relative; }
+    .rail-l { width: 5px; background: #22c55e; border-radius: 3px; flex-shrink: 0; }
+    .rail-r { width: 4px; background: #38bdf8; border-radius: 3px; flex-shrink: 0; }
+
+    .slots-area { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 2px 0; }
+    .row-line { display: flex; align-items: center; }
+    .slot {
+      flex: 1; min-width: 94px; padding: 4px 2px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; cursor: pointer;
+    }
+    .slot-wire {
+      position: absolute; top: 50%; left: 0; right: 0; height: 3px;
+      background: #475569; z-index: 1; transform: translateY(-50%);
+    }
+    .slot-wire.on { background: #22c55e; box-shadow: 0 0 6px rgba(34,197,94,0.7); }
+    .slot-sym {
+      position: relative; z-index: 2;
+      background: #0d1729; border: 1.5px solid #475569; border-radius: 7px;
+      padding: 3px 6px; min-width: 74px; text-align: center;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .slot-sym.wire-only {
+      border-style: dashed; border-color: #2a3d5c; background: rgba(13,23,41,0.75);
+      min-width: 36px; padding: 2px 5px; font-size: 10px; color: #64748b;
+    }
+    .slot-sym.on {
+      border-color: #22c55e; background: rgba(34,197,94,0.2);
+      box-shadow: 0 0 8px rgba(34,197,94,0.35);
+    }
+    .sym-code { font-size: 12px; font-weight: 800; color: #f8fafc; line-height: 1.15; }
+    .sym-addr { font-size: 10px; font-weight: 700; color: #7dd3fc; line-height: 1.15; }
+    .sym-sub { font-size: 9.5px; color: var(--muted); line-height: 1.1; }
+
+    .branch-row {
+      display: flex; align-items: center; margin-top: 4px;
+      border-left: 2px solid #475569; border-right: 2px solid #475569;
+      margin-left: 10px; margin-right: 10px; padding-top: 3px;
+    }
+    .branch-row.on { border-color: #22c55e; }
+
+    .out-slot {
+      width: 148px; flex-shrink: 0; padding: 4px 4px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; cursor: pointer;
+    }
+    .out-box {
+      position: relative; z-index: 2; width: 132px;
+      background: #131f35; border: 1.5px solid #475569; border-radius: 8px;
+      padding: 5px 6px; text-align: center;
+    }
+    .out-box.on { border-color: #22c55e; background: rgba(34,197,94,0.18); }
+    .out-box.counting { border-color: #f59e0b; background: rgba(245,158,11,0.16); }
+    .pbar { width: 100%; height: 6px; background: #09101d; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .pbar-fill { height: 100%; background: var(--amber); transition: width 0.08s linear; }
+    .pbar-fill.done { background: var(--green); }
+
+    .io-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .io-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 54px; padding: 6px 4px; border-radius: 9px;
+      background: #0d1729; border: 1.5px solid var(--border); cursor: pointer;
+      user-select: none; text-align: center;
+    }
+    .io-btn.on { background: rgba(34,197,94,0.2); border-color: var(--green); color: #86efac; }
+    .io-btn.emerg.on { background: rgba(239,68,68,0.28); border-color: var(--red); color: #fca5a5; }
+    .io-btn strong { font-size: 11.5px; }
+    .io-btn span { font-size: 10px; color: var(--muted); }
+
+    .led-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .led-chip {
+      background: #0d1729; border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 4px; text-align: center; font-size: 10.5px; font-weight: 700;
+    }
+    .led-chip.on { background: rgba(34,197,94,0.2); border-color: var(--green); color: #86efac; }
+    .led-chip.err { background: rgba(239,68,68,0.25); border-color: var(--red); color: #fca5a5; }
+
+    .tabs { display: flex; gap: 5px; margin-bottom: 10px; flex-wrap: wrap; }
+    .tab-btn {
+      flex: 1; min-width: 78px; min-height: 34px; border-radius: 8px;
+      background: #0d1729; border: 1px solid var(--border);
+      font-size: 11.5px; font-weight: 700; color: var(--muted); cursor: pointer; padding: 4px 6px;
+    }
+    .tab-btn.active { background: rgba(56,189,248,0.18); border-color: var(--cyan); color: #fff; }
+
+    .watch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+    .watch-item {
+      background: #0d1729; border: 1px solid var(--border); border-radius: 7px;
+      padding: 5px 7px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px;
+    }
+    .watch-item.on { border-color: var(--green); color: #86efac; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 900;
+      background: rgba(5, 10, 20, 0.78); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal {
+      width: 100%; max-width: 420px; background: var(--card);
+      border: 1px solid var(--cyan); border-radius: 14px; padding: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .modal h3 { margin: 0 0 10px; font-size: 15px; color: var(--cyan); }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+
+    .check-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+    .check-list li { font-size: 12px; padding: 6px 8px; border-radius: 7px; background: #0d1729; border: 1px solid var(--border); }
+    .check-list li.pass { border-color: rgba(34,197,94,0.45); color: #86efac; }
+    .check-list li.fail { border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+
+    .install-banner {
+      margin-bottom: 12px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(14,165,233,0.14); border: 1px solid rgba(56,189,248,0.4);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 64 64" width="24" height="24">
+          <line x1="10" y1="10" x2="10" y2="54" stroke="#22c55e" stroke-width="5"/>
+          <line x1="54" y1="10" x2="54" y2="54" stroke="#38bdf8" stroke-width="4"/>
+          <line x1="10" y1="22" x2="22" y2="22" stroke="#22c55e" stroke-width="3.5"/>
+          <line x1="22" y1="14" x2="22" y2="30" stroke="#fff" stroke-width="3.5"/>
+          <line x1="32" y1="14" x2="32" y2="30" stroke="#fff" stroke-width="3.5"/>
+          <line x1="32" y1="22" x2="42" y2="22" stroke="#22c55e" stroke-width="3.5"/>
+          <circle cx="46" cy="22" r="5" fill="#22c55e"/>
+          <line x1="10" y1="42" x2="34" y2="42" stroke="#f59e0b" stroke-width="3.5"/>
+          <rect x="34" y="34" width="16" height="16" rx="3" fill="#131f35" stroke="#f59e0b" stroke-width="3"/>
+        </svg>
+      </div>
+      <div>
+        <h1>LadderLab CLP Pro</h1>
+        <span>IEC 61131-3 • Schneider TM221M16R/G</span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <span id="scanBadge" class="pill mono">SCAN #0</span>
+      <span id="modeBadge" class="pill edit">MODO EDITAR</span>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div id="installBanner" class="install-banner hidden">
+      <div>
+        <strong>Instalar LadderLab CLP Pro no celular</strong>
+        <div style="font-size:11.5px; color:var(--muted);">Funciona 100% offline em tela cheia.</div>
+      </div>
+      <button id="btnInstallApp" class="btn btn-cyan btn-sm">Instalar App</button>
+    </div>
+
+    <section class="card">
+      <div class="challenge-bar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <label for="selChallenge" style="font-size:12px; font-weight:800; color:var(--cyan);">DESAFIO:</label>
+          <select id="selChallenge" onchange="selectChallenge()" style="flex:1; min-width:220px;">
+            <option value="0">Livre — Bancada Aberta</option>
+            <option value="1">Desafio 1 — Partida Direta com Selo</option>
+            <option value="2">Desafio 2 — Reversão com Intertravamento</option>
+            <option value="3">Desafio 3 — Temporizador TON (3000 ms)</option>
+            <option value="4">Desafio 4 — Temporizador TOF (Pós-ventilação 3000 ms)</option>
+            <option value="5" selected>Desafio 5 — Projeto BS262 (Y-Δ c/ Pausa 500 ms)</option>
+            <option value="6">Desafio 6 — Borda [P] (Alternador 1 Botão)</option>
+            <option value="7">Desafio 7 — Esteira Contadora (CTU 5 Caixas)</option>
+            <option value="8">Desafio 8 — Controle Analógico 4–20 mA (Histerese)</option>
+          </select>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-sm btn-green" onclick="validateChallenge()">✓ Validar Minha Lógica</button>
+          <button class="btn btn-sm btn-purple" onclick="loadSolution()">Ver Gabarito</button>
+          <button class="btn btn-sm" onclick="clearLadder()">Limpar</button>
+        </div>
+      </div>
+      <div id="challengeDesc" class="challenge-desc"></div>
+      <div id="validationArea" class="hidden" style="margin-top:8px;"></div>
+    </section>
+
+    <section class="card" style="padding:10px 12px;">
+      <div class="btn-row" style="justify-content:space-between;">
+        <div class="btn-row">
+          <button id="btnModeEdit" class="btn btn-sm btn-cyan" onclick="setMode('edit')">✎ EDITAR</button>
+          <button id="btnModeRun" class="btn btn-sm btn-green" onclick="setMode('run')">▶ SIMULAR (RUN)</button>
+          <button id="btnPause" class="btn btn-sm btn-amber hidden" onclick="togglePause()">⏸ Pausar</button>
+          <button id="btnStep" class="btn btn-sm hidden" onclick="stepOneScan()">⏭ 1 Scan</button>
+          <button id="btnSpeed" class="btn btn-sm" onclick="toggleSpeed()">Vel: 1,0×</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-sm" onclick="addRung()">+ Rung (máx 10)</button>
+          <button class="btn btn-sm btn-red" onclick="resetCpuMemory()">Reset Memória</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="alertShort" class="alert-box alert-err hidden">⚠ CURTO-CIRCUITO DETECTADO: %Q0.1 e %Q0.2 energizados simultaneamente! Revise o intertravamento.</div>
+    <div id="alertDouble" class="alert-box alert-warn hidden"></div>
+
+    <div class="workspace">
+      <section class="card">
+        <div class="card-hd">
+          <div class="card-title">Editor / Monitor Ladder (Rung 0 a Rung 9)</div>
+          <span style="font-size:11px; color:var(--muted);">Toque em qualquer bloco no modo EDITAR para alterar</span>
+        </div>
+        <div id="rungList" class="rung-list"></div>
+      </section>
+
+      <aside>
+        <section class="card">
+          <div class="card-hd">
+            <div class="card-title">Botoeira & Entradas TM221M16R/G</div>
+            <span class="mono" style="font-size:10.5px; color:var(--cyan);">24 Vcc</span>
+          </div>
+          <div class="io-grid">
+            <button id="btn-i0" class="io-btn" onmousedown="pressIn(0,true)" onmouseup="pressIn(0,false)" onmouseleave="pressIn(0,false)" ontouchstart="event.preventDefault();pressIn(0,true)" ontouchend="event.preventDefault();pressIn(0,false)">
+              <strong>STOP</strong><span class="mono">%I0.0 (Pulso)</span>
+            </button>
+            <button id="btn-i1" class="io-btn" onmousedown="pressIn(1,true)" onmouseup="pressIn(1,false)" onmouseleave="pressIn(1,false)" ontouchstart="event.preventDefault();pressIn(1,true)" ontouchend="event.preventDefault();pressIn(1,false)">
+              <strong>START_1</strong><span class="mono">%I0.1 (Pulso)</span>
+            </button>
+            <button id="btn-i2" class="io-btn emerg" onclick="toggleIn(2)">
+              <strong>EMERG</strong><span class="mono">%I0.2 (Trava)</span>
+            </button>
+            <button id="btn-i3" class="io-btn" onmousedown="pressIn(3,true)" onmouseup="pressIn(3,false)" onmouseleave="pressIn(3,false)" ontouchstart="event.preventDefault();pressIn(3,true)" ontouchend="event.preventDefault();pressIn(3,false)">
+              <strong>START_2</strong><span class="mono">%I0.3 (Pulso)</span>
+            </button>
+            <button id="btn-i4" class="io-btn emerg" onclick="toggleIn(4)">
+              <strong>FT1 / Falha</strong><span class="mono">%I0.4 (Trava)</span>
+            </button>
+            <button id="btn-i5" class="io-btn" onclick="toggleIn(5)">
+              <strong>P1 / Sensor</strong><span class="mono">%I0.5 (Trava)</span>
+            </button>
+          </div>
+
+          <div style="margin-top:10px; padding:8px 10px; background:#0d1729; border:1px solid var(--border); border-radius:9px;">
+            <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:700; margin-bottom:4px;">
+              <span>Entrada Analógica <code class="mono">%IW0.0</code></span>
+              <span id="analogTxt" class="mono" style="color:var(--cyan);">500 (12,0 mA • 50%)</span>
+            </div>
+            <input id="analogSlider" type="range" min="0" max="1000" value="500" oninput="onAnalogManual(this.value)">
+          </div>
+
+          <div class="led-row mono">
+            <div id="led-q0" class="led-chip">%Q0.0<br><span style="font-size:9.5px;">K_PRINC</span></div>
+            <div id="led-q1" class="led-chip">%Q0.1<br><span style="font-size:9.5px;">K_ESTR</span></div>
+            <div id="led-q2" class="led-chip">%Q0.2<br><span style="font-size:9.5px;">K_TRIA</span></div>
+            <div id="led-q3" class="led-chip">%Q0.3<br><span style="font-size:9.5px;">AUX/ALM</span></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="tabs">
+            <button id="ptab-motor" class="tab-btn active" onclick="switchPlant('motor')">Motor Y-Δ</button>
+            <button id="ptab-belt" class="tab-btn" onclick="switchPlant('belt')">Esteira</button>
+            <button id="ptab-tank" class="tab-btn" onclick="switchPlant('tank')">Tanque mA</button>
+            <button id="ptab-qta" class="tab-btn" onclick="switchPlant('qta')">QTA</button>
+            <button id="ptab-watch" class="tab-btn" onclick="switchPlant('watch')">Watch</button>
+          </div>
+
+          <div id="plant-motor">
+            <svg viewBox="0 0 360 175" style="width:100%; height:175px; background:#09101d; border-radius:10px; border:1px solid #2a3d5c;">
+              <circle id="pm-ring" cx="95" cy="86" r="52" fill="#131f35" stroke="#475569" stroke-width="4"/>
+              <g id="pm-rotor" transform="rotate(0 95 86)">
+                <line x1="95" y1="42" x2="95" y2="130" stroke="#38bdf8" stroke-width="3.5" opacity="0.6"/>
+                <line x1="51" y1="86" x2="139" y2="86" stroke="#38bdf8" stroke-width="3.5" opacity="0.6"/>
+              </g>
+              <circle cx="95" cy="86" r="24" fill="#0b1220"/>
+              <text x="95" y="90" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">M3~</text>
+              <text id="pm-rpm" x="95" y="158" fill="#cbd5e1" font-size="12" font-weight="800" text-anchor="middle">0 RPM</text>
+
+              <rect x="195" y="18" width="146" height="114" rx="10" fill="#131f35" stroke="#2a3d5c"/>
+              <g id="pm-wy" opacity="0.14">
+                <line x1="268" y1="80" x2="268" y2="38" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+                <line x1="268" y1="80" x2="232" y2="108" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+                <line x1="268" y1="80" x2="304" y2="108" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="268" cy="80" r="6" fill="#fbbf24"/>
+              </g>
+              <g id="pm-wd" opacity="0.14">
+                <polygon points="268,38 304,108 232,108" fill="none" stroke="#22c55e" stroke-width="5" stroke-linejoin="round"/>
+              </g>
+              <text id="pm-state" x="268" y="158" fill="#38bdf8" font-size="12" font-weight="800" text-anchor="middle">MOTOR PARADO</text>
+            </svg>
+          </div>
+
+          <div id="plant-belt" class="hidden">
+            <svg viewBox="0 0 360 175" style="width:100%; height:175px; background:#09101d; border-radius:10px; border:1px solid #2a3d5c;">
+              <rect x="24" y="114" width="312" height="20" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <circle cx="38" cy="124" r="7" fill="#38bdf8"/>
+              <circle cx="322" cy="124" r="7" fill="#38bdf8"/>
+              <rect x="202" y="34" width="16" height="22" rx="3" fill="#0ea5e9"/>
+              <line id="pb-beam" x1="210" y1="56" x2="210" y2="114" stroke="#ef4444" stroke-dasharray="4 3" stroke-width="2.5"/>
+              <text x="210" y="26" fill="#7dd3fc" font-size="10" font-weight="700" text-anchor="middle">Sensor %I0.5</text>
+              <rect id="pb-box" x="45" y="74" width="38" height="38" rx="4" fill="#d97706" stroke="#fde68a" stroke-width="2"/>
+              <text id="pb-status" x="180" y="158" fill="#cbd5e1" font-size="11.5" font-weight="800" text-anchor="middle">Esteira (%Q0.0): PARADA • %C0: 0</text>
+            </svg>
+            <div style="font-size:11px; color:var(--muted); margin-top:5px;">Quando <code>%Q0.0</code> liga, a caixa se move e dispara automaticamente o sensor óptico <code>%I0.5</code> ao cruzar o feixe.</div>
+          </div>
+
+          <div id="plant-tank" class="hidden">
+            <svg viewBox="0 0 360 175" style="width:100%; height:175px; background:#09101d; border-radius:10px; border:1px solid #2a3d5c;">
+              <rect x="120" y="20" width="120" height="128" rx="12" fill="#131f35" stroke="#38bdf8" stroke-width="2.5"/>
+              <rect id="pt-water" x="124" y="84" width="112" height="60" rx="8" fill="rgba(56,189,248,0.42)"/>
+              <line x1="114" y1="45" x2="246" y2="45" stroke="#ef4444" stroke-dasharray="4 3"/>
+              <text x="252" y="49" fill="#fca5a5" font-size="9.5" font-weight="700">80% (800)</text>
+              <line x1="114" y1="108" x2="246" y2="108" stroke="#f59e0b" stroke-dasharray="4 3"/>
+              <text x="252" y="112" fill="#fde68a" font-size="9.5" font-weight="700">30% (300)</text>
+              <text id="pt-lvl" x="180" y="92" fill="#fff" font-size="18" font-weight="800" text-anchor="middle">50%</text>
+              <circle id="pt-pump" cx="56" cy="96" r="24" fill="#131f35" stroke="#475569" stroke-width="3"/>
+              <text x="56" y="100" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">B1</text>
+              <text x="56" y="135" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="middle">%Q0.1</text>
+              <text id="pt-note" x="180" y="166" fill="#7dd3fc" font-size="11" font-weight="700" text-anchor="middle">Consumo contínuo ativo • %IW0.0 = 500</text>
+            </svg>
+          </div>
+
+          <div id="plant-qta" class="hidden">
+            <svg viewBox="0 0 360 175" style="width:100%; height:175px; background:#09101d; border-radius:10px; border:1px solid #2a3d5c;">
+              <rect id="pq-net" x="20" y="18" width="120" height="44" rx="8" fill="#131f35" stroke="#475569" stroke-width="2.5"/>
+              <text x="80" y="38" fill="#fff" font-size="11.5" font-weight="800" text-anchor="middle">REDE (%I0.5)</text>
+              <text id="pq-knet" x="80" y="53" fill="#94a3b8" font-size="10" text-anchor="middle">K_REDE %Q0.0: OFF</text>
+
+              <rect id="pq-gen" x="220" y="18" width="120" height="44" rx="8" fill="#131f35" stroke="#475569" stroke-width="2.5"/>
+              <text x="280" y="38" fill="#fff" font-size="11.5" font-weight="800" text-anchor="middle">GERADOR (GMG)</text>
+              <text id="pq-kgen" x="280" y="53" fill="#94a3b8" font-size="10" text-anchor="middle">K_GMG %Q0.2: OFF</text>
+
+              <line id="pq-l1" x1="80" y1="62" x2="80" y2="112" stroke="#475569" stroke-width="4"/>
+              <line id="pq-l2" x1="280" y1="62" x2="280" y2="112" stroke="#475569" stroke-width="4"/>
+              <line x1="80" y1="112" x2="280" y2="112" stroke="#38bdf8" stroke-width="4"/>
+
+              <rect id="pq-load" x="105" y="122" width="150" height="38" rx="8" fill="#131f35" stroke="#475569" stroke-width="2.5"/>
+              <text id="pq-ltxt" x="180" y="145" fill="#94a3b8" font-size="12" font-weight="800" text-anchor="middle">BARRAMENTO SEM TENSÃO</text>
+            </svg>
+          </div>
+
+          <div id="plant-watch" class="hidden">
+            <div id="watchGrid" class="watch-grid mono"></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+  </main>
+
+  <div id="modalInput" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
+    <div class="modal">
+      <h3 id="miTitle">Editar Contato / Instrução</h3>
+      <div class="field">
+        <label>Tipo de Instrução</label>
+        <select id="miType" onchange="updateInputModalFields()">
+          <option value="WIRE">── Fio Direto (Vazio)</option>
+          <option value="NO">--[ ]-- Contato NA (Normalmente Aberto)</option>
+          <option value="NC">--[/]-- Contato NF (Normalmente Fechado)</option>
+          <option value="P">--[P]-- Borda de Subida (Pulso 1 Scan)</option>
+          <option value="N">--[N]-- Borda de Descida (Pulso 1 Scan)</option>
+          <option value="ALE">[%IW0.0 &lt;= SP] Comparador Analógico Menor/Igual</option>
+          <option value="AGE">[%IW0.0 &gt;= SP] Comparador Analógico Maior/Igual</option>
+        </select>
+      </div>
+      <div id="miAddrWrap" class="field">
+        <label>Endereço / Tag</label>
+        <select id="miAddr"></select>
+      </div>
+      <div id="miSpWrap" class="field hidden">
+        <label>Setpoint Analógico (0 a 1000 — ex.: 300 = 30%, 800 = 80%)</label>
+        <input id="miSp" type="number" min="0" max="1000" step="10" value="300">
+      </div>
+      <div class="btn-row" style="justify-content:flex-end; margin-top:12px;">
+        <button class="btn btn-sm" onclick="closeModals()">Cancelar</button>
+        <button class="btn btn-sm btn-green" onclick="saveInputSlot()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalOutput" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
+    <div class="modal">
+      <h3>Editar Bobina / Bloco de Saída</h3>
+      <div class="field">
+        <label>Tipo de Saída</label>
+        <select id="moType" onchange="updateOutputModalFields()">
+          <option value="COIL">--( )-- Bobina Comum</option>
+          <option value="SET">--(S)-- Bobina SET (Trava em 1)</option>
+          <option value="RST">--(R)-- Bobina RESET (Zera para 0)</option>
+          <option value="TON">[ TON ] Temporizador Retardo ao Ligar (ms)</option>
+          <option value="TOF">[ TOF ] Temporizador Retardo ao Desligar (ms)</option>
+          <option value="TP">[ TP ] Temporizador Pulso Fixo (ms)</option>
+          <option value="CTU">[ CTU ] Contador Crescente (Pulso)</option>
+          <option value="RES_C">[ RES ] Reset de Contador</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Endereço Alvo</label>
+        <select id="moAddr"></select>
+      </div>
+      <div id="moPreWrap" class="field hidden">
+        <label id="moPreLabel">Preset (ms ou contagem)</label>
+        <input id="moPre" type="number" min="1" max="60000" step="100" value="3000">
+      </div>
+      <div class="btn-row" style="justify-content:flex-end; margin-top:12px;">
+        <button class="btn btn-sm" onclick="closeModals()">Cancelar</button>
+        <button class="btn btn-sm btn-green" onclick="saveOutputSlot()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BIT_ADDRS = [
+      { a: '%I0.0', n: 'STOP' },
+      { a: '%I0.1', n: 'START_1' },
+      { a: '%I0.2', n: 'EMERG' },
+      { a: '%I0.3', n: 'START_2' },
+      { a: '%I0.4', n: 'FT1' },
+      { a: '%I0.5', n: 'P1/SENS' },
+      { a: '%Q0.0', n: 'K_PRINC' },
+      { a: '%Q0.1', n: 'K_ESTR' },
+      { a: '%Q0.2', n: 'K_TRIA' },
+      { a: '%Q0.3', n: 'AUX/ALM' },
+      { a: '%M0', n: 'MEM_0' },
+      { a: '%M1', n: 'MEM_1' },
+      { a: '%M2', n: 'MEM_2' },
+      { a: '%M3', n: 'MEM_3' },
+      { a: '%TM0.Q', n: 'TM0_FIM' },
+      { a: '%TM1.Q', n: 'TM1_FIM' },
+      { a: '%TM2.Q', n: 'TM2_FIM' },
+      { a: '%C0.D', n: 'C0_FIM' },
+      { a: '%C1.D', n: 'C1_FIM' }
+    ];
+    const COIL_ADDRS = [
+      { a: '%Q0.0', n: 'K_PRINC' },
+      { a: '%Q0.1', n: 'K_ESTR' },
+      { a: '%Q0.2', n: 'K_TRIA' },
+      { a: '%Q0.3', n: 'AUX/ALM' },
+      { a: '%M0', n: 'MEM_0' },
+      { a: '%M1', n: 'MEM_1' },
+      { a: '%M2', n: 'MEM_2' },
+      { a: '%M3', n: 'MEM_3' }
+    ];
+    const TIMER_ADDRS = [
+      { a: '%TM0', n: 'T_ESTRELA / TM0' },
+      { a: '%TM1', n: 'T_PAUSA / TM1' },
+      { a: '%TM2', n: 'T_AUX / TM2' }
+    ];
+    const CNT_ADDRS = [
+      { a: '%C0', n: 'CONTADOR 0' },
+      { a: '%C1', n: 'CONTADOR 1' }
+    ];
+
+    function labelFor(addr) {
+      const f = BIT_ADDRS.concat(TIMER_ADDRS, CNT_ADDRS).find(x => x.a === addr);
+      return f ? f.n : addr;
+    }
+
+    const mkSlot = (type = 'WIRE', addr = '%I0.1', sp = 300) => ({ type, addr, sp });
+    const mkRung = (comment, slots, branch, out) => ({
+      comment: comment || 'Nova Rung',
+      slots: slots || [mkSlot('WIRE'), mkSlot('WIRE'), mkSlot('WIRE'), mkSlot('WIRE')],
+      branch: branch || null,
+      out: out || { type: 'COIL', addr: '%Q0.0', preset: 3000 }
+    });
+
+    const CHALLENGES = {
+      0: {
+        plant: 'motor',
+        desc: 'Bancada aberta: monte qualquer lógica com até 10 rungs, use bordas [P]/[N], comparadores 4–20 mA, timers TON/TOF/TP e contadores CTU.',
+        solution: () => [
+          mkRung('Partida Direta com Selo', [mkSlot('NC','%I0.0'), mkSlot('NC','%I0.2'), mkSlot('NO','%I0.1'), mkSlot('WIRE')], { slotIdx: 2, item: mkSlot('NO','%Q0.0') }, { type:'COIL', addr:'%Q0.0', preset:0 })
+        ]
+      },
+      1: {
+        plant: 'motor',
+        desc: 'Desafio 1 — Partida Direta com Selo: Um pulso em START_1 (%I0.1) deve ligar e reter K_PRINC (%Q0.0). Um pulso em STOP (%I0.0) ou trava em EMERG (%I0.2) deve desligar imediatamente.',
+        solution: () => [
+          mkRung('Partida Direta com Selo', [mkSlot('NC','%I0.0'), mkSlot('NC','%I0.2'), mkSlot('NO','%I0.1'), mkSlot('WIRE')], { slotIdx: 2, item: mkSlot('NO','%Q0.0') }, { type:'COIL', addr:'%Q0.0', preset:0 })
+        ]
+      },
+      2: {
+        plant: 'motor',
+        desc: 'Desafio 2 — Reversão com Intertravamento: START_1 (%I0.1) liga e retém %Q0.1 (Horário); START_2 (%I0.3) liga e retém %Q0.2 (Anti-horário). STOP (%I0.0) desliga ambos. Nunca permita %Q0.1 e %Q0.2 juntos!',
+        solution: () => [
+          mkRung('Horário %Q0.1 c/ intertravamento %Q0.2', [mkSlot('NC','%I0.0'), mkSlot('NO','%I0.1'), mkSlot('NC','%Q0.2'), mkSlot('WIRE')], { slotIdx: 1, item: mkSlot('NO','%Q0.1') }, { type:'COIL', addr:'%Q0.1', preset:0 }),
+          mkRung('Anti-horário %Q0.2 c/ intertravamento %Q0.1', [mkSlot('NC','%I0.0'), mkSlot('NO','%I0.3'), mkSlot('NC','%Q0.1'), mkSlot('WIRE')], { slotIdx: 1, item: mkSlot('NO','%Q0.2') }, { type:'COIL', addr:'%Q0.2', preset:0 })
+        ]
+      },
+      3: {
+        plant: 'motor',
+        desc: 'Desafio 3 — Atraso TON (3000 ms): START_1 (%I0.1) liga e retém %Q0.0 (STOP %I0.0 desliga). Quando %Q0.0 ligar, %TM0 (TON 3000 ms) deve contar e depois ligar %Q0.1.',
+        solution: () => [
+          mkRung('Comando %Q0.0 com Selo', [mkSlot('NC','%I0.0'), mkSlot('NO','%I0.1'), mkSlot('WIRE'), mkSlot('WIRE')], { slotIdx: 1, item: mkSlot('NO','%Q0.0') }, { type:'COIL', addr:'%Q0.0', preset:0 }),
+          mkRung('Temporizador TON 3000 ms', [mkSlot('NO','%Q0.0'), mkSlot('WIRE'), mkSlot('WIRE'), mkSlot('WIRE')], null, { type:'TON', addr:'%TM0', preset:3000 }),
+          mkRung('Aciona %Q0.1 após 3 s', [mkSlot('NO','%TM0.Q'), mkSlot('WIRE'), mkSlot('WIRE'), mkSlot('WIRE')], null, { type:'COIL', addr:'%Q0.1', preset:0 })
+        ]
+      },
+      4: {
+        plant: 'motor',
+        desc: 'Desafio 4 — Pós-ventilação TOF (3000 ms): Use %I0.5 (chave P1) para acionar %Q0.0 e um bloco TOF (%TM0, 3000 ms) alimentando o ventilador %Q0.1. Ao desligar %I0.5, %Q0.0 cai na hora e %Q0.1 continua por 3 s.',
+        solution: () => [
+          mkRung('Equipamento Principal %Q0.0', [mkSlot('NO','%I0.5'), mkSlot('WIRE'), mkSlot('WIRE'), mkSlot('WIRE')], null, { type:'COIL', addr:'%Q0.0', preset:0 }),
+          mkRung('Temporizador TOF 3000 ms', [mkSlot('NO','%I0.5'), mkSlot('WIRE'), mkSlot('WIRE'), mkSlot('WIRE')], null, { type:'TOF', addr:'%TM0', preset:3000 }),
+          mkRung('Ventilador %Q0.1 (Pós-ventilação)', [mkSlot('NO','%TM0.Q'), mkSlot('WIRE'), mkSlot('WIRE'), mkSlot('WIRE')], null, { type:'COIL', addr:'%Q0.1', preset:0 })
+        ]
+      },
+      5: {
+        plant: 'motor',
+        desc: 'Desafio 5 — Projeto BS262 (UNISUAM): Pulso em START_1 (%I0.1) retém K_PRINC (%Q0.0) e liga K_ESTR (%Q0.1). Após %TM0 (5000 ms), %Q0.1 desliga, %TM1 conta pausa de 500 ms com ambos desligados e então liga K_TRIA (%Q0.2). STOP (%I0.0) ou EMERG (%I0.2) derrubam tudo.',
+        solution: () => [
+          mkRung('Comando Geral / K_PRINCIPAL (%Q0.0)', [mkSlot('NC','%I0.0'), mkSlot('NC','%I0.2'), mkSlot('NO','%I0.1'), mkSlot('WIRE')], { slotIdx: 2, item: mkSlot('NO','%Q0.0') }, { type:'COIL', addr:'%Q0.0', preset:0 }),
+          mkRung('Temporizador Estrela T_ESTRELA (5000 ms)', [mkSlot('NO','%Q0.0'), mkSlot('WIRE'), mkSlot('WIRE'), mkSlot('WIRE')], null, { type:'TON', addr:'%TM0', preset:5000 }),
+          mkRung('Contator Estrela K_ESTRELA (%Q0.1)', [mkSlot('NO','%Q0.0'), mkSlot('NC','%TM0.Q'), mkSlot('NC','%Q0.2'), mkSlot('WIRE')], null, { type:'COIL', addr:'%Q0.1', preset:0 }),
+          mkRung('Temporizador Pausa T_PAUSA (500 ms)', [mkSlot('NO','%TM0.Q'), mkSlot('NC','%Q0.1'), mkSlot('WIRE'), mkSlot('WIRE')], null, { type:'TON', addr:'%TM1', preset:500 }),
+          mkRung('Contator Triângulo K_TRIANGULO (%Q0.2)', [mkSlot('NO','%Q0.0'), mkSlot('NC','%Q0.1'), mkSlot('NO','%TM1.Q'), mkSlot('WIRE')], { slotIdx: 2, item: mkSlot('NO','%Q0.2') }, { type:'COIL', addr:'%Q0.2', preset:0 })
+        ]
+      },
+      6: {
+        plant: 'motor',
+        desc: 'Desafio 6 — Alternador (Flip-Flop) com Borda [P]: Cada pulso em START_1 (%I0.1) deve inverter o estado de %Q0.0 (1º pulso liga, 2º pulso desliga). Use borda de subida [P] em %I0.1 gravando em %M0.',
+        solution: () => [
+          mkRung('Detector de Borda [P] em START_1', [mkSlot('P','%I0.1'), mkSlot('WIRE'), mkSlot('WIRE'), mkSlot('WIRE')], null, { type:'COIL', addr:'%M0', preset:0 }),
+          mkRung('Seta %Q0.0 quando %M0=1 e %Q0.0=0', [mkSlot('NO','%M0'), mkSlot('NC','%Q0.0'), mkSlot('WIRE'), mkSlot('WIRE')], null, { type:'SET', addr:'%Q0.0', preset:0 }),
+          mkRung('Reseta %Q0.0 quando %M0=1 e %M2=1', [mkSlot('NO','%M0'), mkSlot('NO','%M2'), mkSlot('WIRE'), mkSlot('WIRE')], null, { type:'RST', addr:'%Q0.0', preset:0 }),
+          mkRung('Memória anterior %M2 = %Q0.0', [mkSlot('NO','%Q0.0'), mkSlot('WIRE'), mkSlot('WIRE'), mkSlot('WIRE')], null, { type:'COIL', addr:'%M2', preset:0 })
+        ]
+      },
+      7: {
+        plant: 'belt',
+        desc: 'Desafio 7 — Esteira Contadora (5 Caixas): START_1 (%I0.1) liga e retém a esteira %Q0.0 (STOP %I0.0 ou %C0.D desliga). O sensor %I0.5 alimenta CTU %C0 (Preset 5). Ao contar 5 caixas, a esteira para e liga %Q0.3 (lote cheio). START_2 (%I0.3) reseta %C0.',
+        solution: () => [
+          mkRung('Esteira %Q0.0 (para ao atingir %C0.D)', [mkSlot('NC','%I0.0'), mkSlot('NC','%C0.D'), mkSlot('NO','%I0.1'), mkSlot('WIRE')], { slotIdx: 2, item: mkSlot('NO','%Q0.0') }, { type:'COIL', addr:'%Q0.0', preset:0 }),
+          mkRung('Contador de Caixas %C0 (Preset 5)', [mkSlot('NO','%I0.5'), mkSlot('WIRE'), mkSlot('WIRE'), mkSlot('WIRE')], null, { type:'CTU', addr:'%C0', preset:5 }),
+          mkRung('Sinaleiro Lote Completo %Q0.3', [mkSlot('NO','%C0.D'), mkSlot('WIRE'), mkSlot('WIRE'), mkSlot('WIRE')], null, { type:'COIL', addr:'%Q0.3', preset:0 }),
+          mkRung('Reset do Contador por START_2 (%I0.3)', [mkSlot('NO','%I0.3'), mkSlot('WIRE'), mkSlot('WIRE'), mkSlot('WIRE')], null, { type:'RES_C', addr:'%C0', preset:0 })
+        ]
+      },
+      8: {
+        plant: 'tank',
+        desc: 'Desafio 8 — Controle Analógico 4–20 mA com Histerese: Use comparadores em %IW0.0. Quando nível <= 300 (30%), dê SET na bomba %Q0.1. Quando nível >= 800 (80%), dê RESET na bomba %Q0.1.',
+        solution: () => [
+          mkRung('Nível Baixo (<= 30%): Liga Bomba %Q0.1', [mkSlot('ALE','%IW0.0',300), mkSlot('NC','%I0.2'), mkSlot('WIRE'), mkSlot('WIRE')], null, { type:'SET', addr:'%Q0.1', preset:0 }),
+          mkRung('Nível Alto (>= 80%): Desliga Bomba %Q0.1', [mkSlot('AGE','%IW0.0',800), mkSlot('WIRE'), mkSlot('WIRE'), mkSlot('WIRE')], null, { type:'RST', addr:'%Q0.1', preset:0 })
+        ]
+      }
+    };
+
+    let rungs = CHALLENGES[5].solution();
+    let mode = 'edit';
+    let paused = false;
+    let slowMode = false;
+    let activePlant = 'motor';
+    let scanTimer = null;
+
+    function createFreshCpu() {
+      return {
+        I: [false, false, false, false, false, false],
+        Q: [false, false, false, false],
+        M: [false, false, false, false],
+        IW0: 500,
+        TM: {
+          '%TM0': { et: 0, q: false, prevIn: false },
+          '%TM1': { et: 0, q: false, prevIn: false },
+          '%TM2': { et: 0, q: false, prevIn: false }
+        },
+        C: {
+          '%C0': { cv: 0, d: false, prevIn: false, preset: 5 },
+          '%C1': { cv: 0, d: false, prevIn: false, preset: 5 }
+        },
+        prevBits: {},
+        scans: 0,
+        lastEval: []
+      };
+    }
+
+    let cpu = createFreshCpu();
+    let motorState = { rpm: 0, angle: 0 };
+    let beltState = { x: 45 };
+
+    function readBit(state, addr) {
+      if (addr.startsWith('%I0.')) return !!state.I[parseInt(addr.slice(4), 10)];
+      if (addr.startsWith('%Q0.')) return !!state.Q[parseInt(addr.slice(4), 10)];
+      if (addr.startsWith('%M'))   return !!state.M[parseInt(addr.slice(2), 10)];
+      if (addr.endsWith('.Q'))     return !!state.TM[addr.slice(0, -2)].q;
+      if (addr.endsWith('.D'))     return !!state.C[addr.slice(0, -2)].d;
+      return false;
+    }
+
+    function writeBit(state, addr, val) {
+      if (addr.startsWith('%Q0.')) state.Q[parseInt(addr.slice(4), 10)] = !!val;
+      else if (addr.startsWith('%M')) state.M[parseInt(addr.slice(2), 10)] = !!val;
+    }
+
+    function evalSlot(state, slot, edgeKey) {
+      if (slot.type === 'WIRE') return true;
+      if (slot.type === 'ALE') return state.IW0 <= (Number(slot.sp) || 0);
+      if (slot.type === 'AGE') return state.IW0 >= (Number(slot.sp) || 0);
+      const cur = readBit(state, slot.addr);
+      if (slot.type === 'NO') return cur;
+      if (slot.type === 'NC') return !cur;
+      const prev = !!state.prevBits[edgeKey];
+      if (slot.type === 'P') return cur && !prev;
+      if (slot.type === 'N') return !cur && prev;
+      return false;
+    }
+
+    function executeScan(program, state, dtMs) {
+      const evalInfo = [];
+      const nextEdgeSnapshot = {};
+
+      for (let rIdx = 0; rIdx < program.length; rIdx++) {
+        const r = program[rIdx];
+        let power = true;
+        const slotPowers = [];
+        let branchPass = false;
+
+        for (let sIdx = 0; sIdx < 4; sIdx++) {
+          const s = r.slots[sIdx];
+          const k = `r${rIdx}_s${sIdx}_${s.addr}`;
+          let mainPass = evalSlot(state, s, k);
+          if (s.type === 'P' || s.type === 'N') nextEdgeSnapshot[k] = readBit(state, s.addr);
+
+          let combined = mainPass;
+          if (r.branch && r.branch.slotIdx === sIdx) {
+            const b = r.branch.item;
+            const bk = `r${rIdx}_b_${b.addr}`;
+            branchPass = evalSlot(state, b, bk);
+            if (b.type === 'P' || b.type === 'N') nextEdgeSnapshot[bk] = readBit(state, b.addr);
+            combined = mainPass || branchPass;
+          }
+          power = power && combined;
+          slotPowers.push({ mainPass, combined, powerAfter: power });
+        }
+
+        const o = r.out;
+        if (o.type === 'COIL') {
+          writeBit(state, o.addr, power);
+        } else if (o.type === 'SET') {
+          if (power) writeBit(state, o.addr, true);
+        } else if (o.type === 'RST') {
+          if (power) writeBit(state, o.addr, false);
+        } else if (o.type === 'TON') {
+          const t = state.TM[o.addr];
+          const pre = Math.max(1, Number(o.preset) || 1000);
+          if (power) { t.et = Math.min(pre, t.et + dtMs); t.q = t.et >= pre; }
+          else { t.et = 0; t.q = false; }
+          t.prevIn = power;
+        } else if (o.type === 'TOF') {
+          const t = state.TM[o.addr];
+          const pre = Math.max(1, Number(o.preset) || 1000);
+          if (power) { t.et = 0; t.q = true; }
+          else if (t.q) { t.et = Math.min(pre, t.et + dtMs); if (t.et >= pre) t.q = false; }
+          t.prevIn = power;
+        } else if (o.type === 'TP') {
+          const t = state.TM[o.addr];
+          const pre = Math.max(1, Number(o.preset) || 1000);
+          if (power && !t.prevIn && !t.q) { t.q = true; t.et = 0; }
+          if (t.q) { t.et = Math.min(pre, t.et + dtMs); if (t.et >= pre) { t.q = false; t.et = 0; } }
+          t.prevIn = power;
+        } else if (o.type === 'CTU') {
+          const c = state.C[o.addr];
+          c.preset = Math.max(1, Number(o.preset) || 5);
+          if (power && !c.prevIn) c.cv += 1;
+          c.d = c.cv >= c.preset;
+          c.prevIn = power;
+        } else if (o.type === 'RES_C') {
+          const c = state.C[o.addr];
+          if (power) { c.cv = 0; c.d = false; }
+        }
+
+        evalInfo.push({ slotPowers, branchPass, outPower: power });
+      }
+
+      Object.assign(state.prevBits, nextEdgeSnapshot);
+      state.scans += 1;
+      state.lastEval = evalInfo;
+    }
+
+    function checkDoubleCoils() {
+      const counts = {};
+      rungs.forEach(r => { if (r.out.type === 'COIL') counts[r.out.addr] = (counts[r.out.addr] || 0) + 1; });
+      const dups = Object.keys(counts).filter(k => counts[k] > 1);
+      const box = document.getElementById('alertDouble');
+      if (dups.length > 0) {
+        box.textContent = `⚠ BOBINA DUPLICADA (Double Coil) em ${dups.join(', ')}: a última rung sobrescreve a anterior! Prefira SET/RESET ou consolide em uma rung.`;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function tickSim() {
+      if (mode !== 'run' || paused) return;
+      stepPhysicsAndScan(slowMode ? 12.5 : 50);
+    }
+
+    function stepPhysicsAndScan(dtMs) {
+      if (activePlant === 'belt') {
+        if (cpu.Q[0]) {
+          beltState.x += (dtMs / 50) * 6.5;
+          if (beltState.x > 305) beltState.x = 32;
+        }
+        cpu.I[5] = (beltState.x + 38 >= 206 && beltState.x <= 214);
+      } else if (activePlant === 'tank') {
+        let delta = -2.2 * (dtMs / 50);
+        if (cpu.Q[1]) delta += 6.8 * (dtMs / 50);
+        cpu.IW0 = Math.max(0, Math.min(1000, Math.round(cpu.IW0 + delta)));
+        document.getElementById('analogSlider').value = cpu.IW0;
+      }
+
+      executeScan(rungs, cpu, dtMs);
+
+      let targetRpm = 0;
+      if (cpu.Q[0] && cpu.Q[2]) targetRpm = 1750;
+      else if (cpu.Q[0] && cpu.Q[1]) targetRpm = 1420;
+      else if (cpu.Q[0]) targetRpm = 1740;
+      else if (cpu.Q[1] && !cpu.Q[2]) targetRpm = 1740;
+      else if (cpu.Q[2] && !cpu.Q[1]) targetRpm = -1740;
+
+      motorState.rpm += (targetRpm - motorState.rpm) * (slowMode ? 0.04 : 0.14);
+      if (Math.abs(motorState.rpm) < 6 && targetRpm === 0) motorState.rpm = 0;
+      motorState.angle = (motorState.angle + motorState.rpm * (slowMode ? 0.004 : 0.012)) % 360;
+
+      renderAll();
+    }
+
+    function stepOneScan() {
+      if (mode !== 'run') setMode('run');
+      paused = true;
+      updateModeUI();
+      stepPhysicsAndScan(slowMode ? 12.5 : 50);
+    }
+
+    function formatSlotSym(s) {
+      if (s.type === 'WIRE') return { code: '───', addr: '', sub: '' };
+      if (s.type === 'NO')   return { code: '[  ]', addr: s.addr, sub: labelFor(s.addr) };
+      if (s.type === 'NC')   return { code: '[ / ]', addr: s.addr, sub: labelFor(s.addr) };
+      if (s.type === 'P')    return { code: '[ P ]', addr: s.addr, sub: labelFor(s.addr) };
+      if (s.type === 'N')    return { code: '[ N ]', addr: s.addr, sub: labelFor(s.addr) };
+      if (s.type === 'ALE')  return { code: `<= ${s.sp}`, addr: '%IW0.0', sub: Math.round(s.sp / 10) + '%' };
+      if (s.type === 'AGE')  return { code: `>= ${s.sp}`, addr: '%IW0.0', sub: Math.round(s.sp / 10) + '%' };
+      return { code: '?', addr: '', sub: '' };
+    }
+
+    function renderLadder() {
+      const list = document.getElementById('rungList');
+      list.innerHTML = '';
+
+      rungs.forEach((r, rIdx) => {
+        const ev = (mode === 'run' && cpu.lastEval[rIdx]) ? cpu.lastEval[rIdx] : null;
+        const card = document.createElement('div');
+        card.className = 'rung-card';
+
+        const hdr = document.createElement('div');
+        hdr.className = 'rung-hdr';
+        hdr.innerHTML = `
+          <span class="rung-num">Rung ${rIdx}</span>
+          <input class="rung-cmt" type="text" value="${r.comment.replace(/"/g,'&quot;')}" ${mode==='run'?'readonly':''} onchange="rungs[${rIdx}].comment=this.value">
+          ${mode === 'edit' ? `
+            <div class="btn-row">
+              <button class="btn btn-sm" onclick="toggleBranch(${rIdx})">${r.branch ? '− Selo' : '+ Selo'}</button>
+              <button class="btn btn-sm" onclick="moveRung(${rIdx},-1)" ${rIdx===0?'disabled':''}>↑</button>
+              <button class="btn btn-sm" onclick="moveRung(${rIdx},1)" ${rIdx===rungs.length-1?'disabled':''}>↓</button>
+              <button class="btn btn-sm btn-red" onclick="deleteRung(${rIdx})" ${rungs.length<=1?'disabled':''}>✕</button>
+            </div>
+          ` : ''}
+        `;
+        card.appendChild(hdr);
+
+        const body = document.createElement('div');
+        body.className = 'rung-body';
+        const grid = document.createElement('div');
+        grid.className = 'rung-grid';
+
+        const railL = document.createElement('div'); railL.className = 'rail-l';
+        const slotsArea = document.createElement('div'); slotsArea.className = 'slots-area';
+
+        const rowMain = document.createElement('div'); rowMain.className = 'row-line';
+        for (let sIdx = 0; sIdx < 4; sIdx++) {
+          const s = r.slots[sIdx];
+          const sp = ev ? ev.slotPowers[sIdx] : null;
+          const isOn = sp ? (s.type === 'WIRE' ? sp.powerAfter : sp.mainPass) : false;
+          const wireOn = sp ? sp.powerAfter : false;
+          const f = formatSlotSym(s);
+
+          const slotEl = document.createElement('div');
+          slotEl.className = 'slot';
+          slotEl.onclick = () => openInputModal(rIdx, sIdx, false);
+          slotEl.innerHTML = `
+            <div class="slot-wire ${wireOn ? 'on' : ''}"></div>
+            <div class="slot-sym ${s.type==='WIRE'?'wire-only':''} ${isOn && s.type!=='WIRE' ? 'on' : ''}">
+              <div class="sym-code mono">${f.code}</div>
+              ${f.addr ? `<div class="sym-addr mono">${f.addr}</div>` : ''}
+              ${f.sub ? `<div class="sym-sub">${f.sub}</div>` : ''}
+            </div>
+          `;
+          rowMain.appendChild(slotEl);
+        }
+        slotsArea.appendChild(rowMain);
+
+        if (r.branch) {
+          const b = r.branch.item;
+          const f = formatSlotSym(b);
+          const bOn = ev ? ev.branchPass : false;
+          const bRow = document.createElement('div');
+          bRow.className = 'branch-row ' + (bOn ? 'on' : '');
+          for (let sIdx = 0; sIdx < 4; sIdx++) {
+            const slotEl = document.createElement('div');
+            slotEl.className = 'slot';
+            if (sIdx === r.branch.slotIdx) {
+              slotEl.onclick = () => openInputModal(rIdx, sIdx, true);
+              slotEl.innerHTML = `
+                <div class="slot-wire ${bOn ? 'on' : ''}"></div>
+                <div class="slot-sym ${bOn ? 'on' : ''}">
+                  <div class="sym-code mono">${f.code}</div>
+                  <div class="sym-addr mono">${f.addr}</div>
+                  <div class="sym-sub">Selo / Paralelo</div>
+                </div>
+              `;
+            } else {
+              slotEl.style.cursor = mode === 'edit' ? 'pointer' : 'default';
+              if (mode === 'edit') slotEl.onclick = () => { r.branch.slotIdx = sIdx; renderLadder(); };
+              slotEl.innerHTML = `<div class="slot-wire ${bOn ? 'on' : ''}"></div>`;
+            }
+            bRow.appendChild(slotEl);
+          }
+          slotsArea.appendChild(bRow);
+        }
+
+        const o = r.out;
+        const outPower = ev ? ev.outPower : false;
+        let outCls = '', outTitle = '', outSub = '', progHtml = '';
+
+        if (o.type === 'COIL' || o.type === 'SET' || o.type === 'RST') {
+          const sym = o.type === 'COIL' ? '(  )' : (o.type === 'SET' ? '( S )' : '( R )');
+          const bitVal = readBit(cpu, o.addr);
+          outCls = (mode === 'run' && (o.type === 'COIL' ? bitVal : outPower)) ? 'on' : '';
+          outTitle = `${sym} ${o.addr}`;
+          outSub = `${labelFor(o.addr)} • ${bitVal ? 'True' : 'False'}`;
+        } else if (o.type === 'TON' || o.type === 'TOF' || o.type === 'TP') {
+          const t = cpu.TM[o.addr];
+          const pre = Math.max(1, Number(o.preset) || 1000);
+          const pct = Math.min(100, (t.et / pre) * 100);
+          outCls = mode === 'run' ? (t.q ? 'on' : (t.et > 0 ? 'counting' : '')) : '';
+          outTitle = `[${o.type}] ${o.addr}`;
+          outSub = `${Math.round(t.et)} / ${pre} ms ${t.q ? '✓' : ''}`;
+          progHtml = `<div class="pbar"><div class="pbar-fill ${t.q?'done':''}" style="width:${pct.toFixed(1)}%"></div></div>`;
+        } else if (o.type === 'CTU') {
+          const c = cpu.C[o.addr];
+          const pre = Math.max(1, Number(o.preset) || 5);
+          const pct = Math.min(100, (c.cv / pre) * 100);
+          outCls = mode === 'run' ? (c.d ? 'on' : (c.cv > 0 ? 'counting' : '')) : '';
+          outTitle = `[CTU] ${o.addr}`;
+          outSub = `CV: ${c.cv} / PV: ${pre} ${c.d ? '✓' : ''}`;
+          progHtml = `<div class="pbar"><div class="pbar-fill ${c.d?'done':''}" style="width:${pct.toFixed(1)}%"></div></div>`;
+        } else if (o.type === 'RES_C') {
+          outCls = (mode === 'run' && outPower) ? 'counting' : '';
+          outTitle = `[RES] ${o.addr}`;
+          outSub = `Zera contador ${o.addr}`;
+        }
+
+        const outEl = document.createElement('div');
+        outEl.className = 'out-slot';
+        outEl.onclick = () => openOutputModal(rIdx);
+        outEl.innerHTML = `
+          <div class="slot-wire ${outPower ? 'on' : ''}"></div>
+          <div class="out-box ${outCls}">
+            <div class="sym-code mono">${outTitle}</div>
+            <div class="sym-sub">${outSub}</div>
+            ${progHtml}
+          </div>
+        `;
+
+        const railR = document.createElement('div'); railR.className = 'rail-r';
+        grid.appendChild(railL);
+        grid.appendChild(slotsArea);
+        grid.appendChild(outEl);
+        grid.appendChild(railR);
+        body.appendChild(grid);
+        card.appendChild(body);
+        list.appendChild(card);
+      });
+    }
+
+    function renderHardwareAndPlants() {
+      document.getElementById('scanBadge').textContent = `SCAN #${cpu.scans}`;
+      for (let i = 0; i < 6; i++) {
+        document.getElementById('btn-i' + i).classList.toggle('on', !!cpu.I[i]);
+      }
+      const shortCircuit = cpu.Q[1] && cpu.Q[2] && (activePlant === 'motor' || activePlant === 'qta');
+      document.getElementById('alertShort').classList.toggle('hidden', !shortCircuit);
+
+      for (let q = 0; q < 4; q++) {
+        const el = document.getElementById('led-q' + q);
+        el.className = 'led-chip' + (shortCircuit && (q===1||q===2) ? ' err' : (cpu.Q[q] ? ' on' : ''));
+      }
+
+      const ma = 4 + (cpu.IW0 / 1000) * 16;
+      const pct = Math.round(cpu.IW0 / 10);
+      document.getElementById('analogTxt').textContent = `${cpu.IW0} (${ma.toFixed(1).replace('.',',')} mA • ${pct}%)`;
+
+      document.getElementById('pm-rotor').setAttribute('transform', `rotate(${motorState.angle.toFixed(1)} 95 86)`);
+      document.getElementById('pm-rpm').textContent = `${Math.round(Math.abs(motorState.rpm))} RPM`;
+      document.getElementById('pm-wy').setAttribute('opacity', cpu.Q[1] ? '1' : '0.12');
+      document.getElementById('pm-wd').setAttribute('opacity', cpu.Q[2] ? '1' : '0.12');
+      let mTxt = 'MOTOR PARADO', mCol = '#94a3b8';
+      if (shortCircuit) { mTxt = 'CURTO K_ESTR + K_TRIA!'; mCol = '#ef4444'; }
+      else if (cpu.Q[0] && cpu.Q[1]) { mTxt = 'PARTIDA ESTRELA (Y)'; mCol = '#fbbf24'; }
+      else if (cpu.Q[0] && cpu.Q[2]) { mTxt = 'REGIME TRIÂNGULO (Δ)'; mCol = '#4ade80'; }
+      else if (cpu.Q[0]) { mTxt = 'MOTOR LIGADO (%Q0.0)'; mCol = '#4ade80'; }
+      else if (cpu.Q[1]) { mTxt = 'HORÁRIO (%Q0.1 ↻)'; mCol = '#4ade80'; }
+      else if (cpu.Q[2]) { mTxt = 'ANTI-HORÁRIO (%Q0.2 ↺)'; mCol = '#38bdf8'; }
+      document.getElementById('pm-state').textContent = mTxt;
+      document.getElementById('pm-state').setAttribute('fill', mCol);
+      document.getElementById('pm-ring').setAttribute('stroke', mCol);
+
+      document.getElementById('pb-box').setAttribute('x', beltState.x.toFixed(1));
+      document.getElementById('pb-beam').setAttribute('stroke', cpu.I[5] ? '#22c55e' : '#ef4444');
+      document.getElementById('pb-status').textContent = `Esteira (%Q0.0): ${cpu.Q[0]?'RODANDO':'PARADA'} • %C0: ${cpu.C['%C0'].cv}/${cpu.C['%C0'].preset}`;
+
+      const wh = Math.max(6, (cpu.IW0 / 1000) * 120);
+      document.getElementById('pt-water').setAttribute('y', (144 - wh).toFixed(1));
+      document.getElementById('pt-water').setAttribute('height', wh.toFixed(1));
+      document.getElementById('pt-lvl').textContent = pct + '%';
+      document.getElementById('pt-pump').setAttribute('stroke', cpu.Q[1] ? '#22c55e' : '#475569');
+      document.getElementById('pt-pump').setAttribute('fill', cpu.Q[1] ? '#15803d' : '#131f35');
+      document.getElementById('pt-note').textContent = `Bomba %Q0.1: ${cpu.Q[1]?'ENCHENDO':'OFF'} • %IW0.0 = ${cpu.IW0}`;
+
+      const netOk = cpu.I[5], kNet = cpu.Q[0], kGen = cpu.Q[2];
+      const qtaErr = kNet && kGen;
+      document.getElementById('pq-net').setAttribute('stroke', netOk ? '#22c55e' : '#ef4444');
+      document.getElementById('pq-knet').textContent = `K_REDE %Q0.0: ${kNet ? 'ON' : 'OFF'}`;
+      document.getElementById('pq-gen').setAttribute('stroke', kGen ? '#f59e0b' : '#475569');
+      document.getElementById('pq-kgen').textContent = `K_GMG %Q0.2: ${kGen ? 'ON' : 'OFF'}`;
+      document.getElementById('pq-l1').setAttribute('stroke', kNet ? '#22c55e' : '#475569');
+      document.getElementById('pq-l2').setAttribute('stroke', kGen ? '#f59e0b' : '#475569');
+      document.getElementById('pq-load').setAttribute('stroke', qtaErr ? '#ef4444' : (kNet ? '#22c55e' : (kGen ? '#f59e0b' : '#475569')));
+      document.getElementById('pq-ltxt').textContent = qtaErr ? 'CURTO REDE + GERADOR!' : (kNet ? 'CARGA NA REDE' : (kGen ? 'CARGA NO GERADOR' : 'BARRAMENTO SEM TENSÃO'));
+
+      const wg = document.getElementById('watchGrid');
+      const items = [
+        ...cpu.I.map((v,i) => [`%I0.${i}`, v?'1':'0', v]),
+        ...cpu.Q.map((v,i) => [`%Q0.${i}`, v?'1':'0', v]),
+        ...cpu.M.map((v,i) => [`%M${i}`, v?'1':'0', v]),
+        ['%TM0', `${Math.round(cpu.TM['%TM0'].et)}ms`, cpu.TM['%TM0'].q],
+        ['%TM1', `${Math.round(cpu.TM['%TM1'].et)}ms`, cpu.TM['%TM1'].q],
+        ['%TM2', `${Math.round(cpu.TM['%TM2'].et)}ms`, cpu.TM['%TM2'].q],
+        ['%C0', `${cpu.C['%C0'].cv}/${cpu.C['%C0'].preset}`, cpu.C['%C0'].d],
+        ['%C1', `${cpu.C['%C1'].cv}/${cpu.C['%C1'].preset}`, cpu.C['%C1'].d],
+        ['%IW0.0', `${cpu.IW0}`, cpu.IW0 > 0]
+      ];
+      wg.innerHTML = items.map(([k,val,on]) => `<div class="watch-item ${on?'on':''}"><span>${k}</span><strong>${val}</strong></div>`).join('');
+    }
+
+    function renderAll() {
+      checkDoubleCoils();
+      renderLadder();
+      renderHardwareAndPlants();
+    }
+
+    function updateModeUI() {
+      const badge = document.getElementById('modeBadge');
+      document.getElementById('btnPause').classList.toggle('hidden', mode !== 'run');
+      document.getElementById('btnStep').classList.toggle('hidden', mode !== 'run');
+      document.getElementById('btnPause').textContent = paused ? '▶ Continuar' : '⏸ Pausar';
+      if (mode === 'edit') {
+        badge.textContent = 'MODO EDITAR'; badge.className = 'pill edit';
+      } else if (paused) {
+        badge.textContent = 'CPU PAUSADA'; badge.className = 'pill pause';
+      } else {
+        badge.textContent = 'CPU RUN'; badge.className = 'pill run';
+      }
+    }
+
+    function setMode(m) {
+      mode = m;
+      paused = false;
+      if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+      if (mode === 'run') {
+        executeScan(rungs, cpu, 0);
+        scanTimer = setInterval(tickSim, 50);
+      }
+      updateModeUI();
+      renderAll();
+    }
+
+    function togglePause() { paused = !paused; updateModeUI(); }
+    function toggleSpeed() {
+      slowMode = !slowMode;
+      document.getElementById('btnSpeed').textContent = slowMode ? 'Vel: 0,25× (Lenta)' : 'Vel: 1,0×';
+    }
+    function resetCpuMemory() {
+      cpu = createFreshCpu();
+      motorState = { rpm: 0, angle: 0 };
+      beltState = { x: 45 };
+      document.getElementById('analogSlider').value = 500;
+      renderAll();
+    }
+
+    function pressIn(idx, state) { cpu.I[idx] = state; renderHardwareAndPlants(); }
+    function toggleIn(idx) { cpu.I[idx] = !cpu.I[idx]; renderHardwareAndPlants(); }
+    function onAnalogManual(val) { cpu.IW0 = parseInt(val, 10) || 0; renderHardwareAndPlants(); }
+
+    function switchPlant(p) {
+      activePlant = p;
+      ['motor','belt','tank','qta','watch'].forEach(k => {
+        document.getElementById('plant-' + k).classList.toggle('hidden', k !== p);
+        document.getElementById('ptab-' + k).classList.toggle('active', k === p);
+      });
+      renderHardwareAndPlants();
+    }
+
+    function addRung() {
+      if (rungs.length >= 10) return;
+      if (mode === 'run') setMode('edit');
+      rungs.push(mkRung(`Rung ${rungs.length}`));
+      renderAll();
+    }
+    function deleteRung(idx) { if (rungs.length > 1) { rungs.splice(idx, 1); renderAll(); } }
+    function moveRung(idx, dir) {
+      const n = idx + dir;
+      if (n < 0 || n >= rungs.length) return;
+      const tmp = rungs[idx]; rungs[idx] = rungs[n]; rungs[n] = tmp;
+      renderAll();
+    }
+    function toggleBranch(idx) {
+      if (rungs[idx].branch) rungs[idx].branch = null;
+      else rungs[idx].branch = { slotIdx: 1, item: mkSlot('NO', '%Q0.0') };
+      renderAll();
+    }
+
+    let editTarget = null;
+
+    function openInputModal(rIdx, sIdx, isBranch) {
+      if (mode !== 'edit') return;
+      editTarget = { rIdx, sIdx, isBranch };
+      const item = isBranch ? rungs[rIdx].branch.item : rungs[rIdx].slots[sIdx];
+      document.getElementById('miTitle').textContent = isBranch ? `Rung ${rIdx} — Editar Selo / Paralelo` : `Rung ${rIdx} — Slot ${sIdx + 1}`;
+      document.getElementById('miType').value = item.type;
+      const sel = document.getElementById('miAddr');
+      sel.innerHTML = BIT_ADDRS.map(x => `<option value="${x.a}">${x.a} — ${x.n}</option>`).join('');
+      sel.value = item.addr || '%I0.1';
+      document.getElementById('miSp').value = item.sp || 300;
+      updateInputModalFields();
+      document.getElementById('modalInput').classList.remove('hidden');
+    }
+
+    function updateInputModalFields() {
+      const t = document.getElementById('miType').value;
+      const isAnalog = (t === 'ALE' || t === 'AGE');
+      document.getElementById('miAddrWrap').classList.toggle('hidden', t === 'WIRE' || isAnalog);
+      document.getElementById('miSpWrap').classList.toggle('hidden', !isAnalog);
+    }
+
+    function saveInputSlot() {
+      if (!editTarget) return;
+      const t = document.getElementById('miType').value;
+      const addr = (t === 'ALE' || t === 'AGE') ? '%IW0.0' : document.getElementById('miAddr').value;
+      const sp = parseInt(document.getElementById('miSp').value, 10) || 0;
+      const item = mkSlot(t, addr, sp);
+      if (editTarget.isBranch) rungs[editTarget.rIdx].branch.item = item;
+      else rungs[editTarget.rIdx].slots[editTarget.sIdx] = item;
+      closeModals();
+      renderAll();
+    }
+
+    function openOutputModal(rIdx) {
+      if (mode !== 'edit') return;
+      editTarget = { rIdx };
+      const o = rungs[rIdx].out;
+      document.getElementById('moType').value = o.type;
+      updateOutputModalFields(o.addr, o.preset);
+      document.getElementById('modalOutput').classList.remove('hidden');
+    }
+
+    function updateOutputModalFields(keepAddr, keepPre) {
+      const t = document.getElementById('moType').value;
+      const sel = document.getElementById('moAddr');
+      let list = COIL_ADDRS;
+      let showPre = false, preLabel = 'Preset';
+      if (t === 'TON' || t === 'TOF' || t === 'TP') {
+        list = TIMER_ADDRS; showPre = true; preLabel = 'Tempo Predefinido (ms — ex.: 5000 = 5 s)';
+      } else if (t === 'CTU') {
+        list = CNT_ADDRS; showPre = true; preLabel = 'Contagem Alvo (Preset — ex.: 5)';
+      } else if (t === 'RES_C') {
+        list = CNT_ADDRS; showPre = false;
+      }
+      sel.innerHTML = list.map(x => `<option value="${x.a}">${x.a} — ${x.n}</option>`).join('');
+      if (keepAddr && list.some(x => x.a === keepAddr)) sel.value = keepAddr;
+      document.getElementById('moPreWrap').classList.toggle('hidden', !showPre);
+      document.getElementById('moPreLabel').textContent = preLabel;
+      if (keepPre !== undefined) document.getElementById('moPre').value = keepPre || (t === 'CTU' ? 5 : 3000);
+    }
+
+    function saveOutputSlot() {
+      if (!editTarget) return;
+      const t = document.getElementById('moType').value;
+      const addr = document.getElementById('moAddr').value;
+      const preset = parseInt(document.getElementById('moPre').value, 10) || 1000;
+      rungs[editTarget.rIdx].out = { type: t, addr, preset };
+      closeModals();
+      renderAll();
+    }
+
+    function closeModals() {
+      document.getElementById('modalInput').classList.add('hidden');
+      document.getElementById('modalOutput').classList.add('hidden');
+      editTarget = null;
+    }
+
+    function selectChallenge() {
+      const id = parseInt(document.getElementById('selChallenge').value, 10);
+      const ch = CHALLENGES[id];
+      document.getElementById('challengeDesc').textContent = ch.desc;
+      document.getElementById('validationArea').classList.add('hidden');
+      switchPlant(ch.plant);
+    }
+
+    function loadSolution() {
+      const id = parseInt(document.getElementById('selChallenge').value, 10);
+      rungs = CHALLENGES[id].solution();
+      resetCpuMemory();
+      document.getElementById('validationArea').classList.add('hidden');
+      renderAll();
+    }
+
+    function clearLadder() {
+      setMode('edit');
+      rungs = [mkRung('Rung 0')];
+      resetCpuMemory();
+      document.getElementById('validationArea').classList.add('hidden');
+      renderAll();
+    }
+
+    function runSteps(sim, n, dtMs = 50) {
+      for (let i = 0; i < n; i++) executeScan(rungs, sim, dtMs);
+    }
+
+    function validateChallenge() {
+      const id = parseInt(document.getElementById('selChallenge').value, 10);
+      const area = document.getElementById('validationArea');
+      if (id === 0) {
+        area.innerHTML = `<div class="alert-box alert-ok">Bancada livre: selecione um dos Desafios 1 a 8 para executar o validador automático.</div>`;
+        area.classList.remove('hidden');
+        return;
+      }
+
+      const sim = createFreshCpu();
+      const checks = [];
+      const addCheck = (label, ok) => checks.push({ label, ok: !!ok });
+
+      if (id === 1) {
+        runSteps(sim, 2); addCheck('Inicia com %Q0.0 desligado', !sim.Q[0]);
+        sim.I[1] = true; runSteps(sim, 2); sim.I[1] = false; runSteps(sim, 3);
+        addCheck('Pulso em START_1 (%I0.1) liga e retém %Q0.0 por selo', sim.Q[0]);
+        sim.I[0] = true; runSteps(sim, 2); sim.I[0] = false; runSteps(sim, 2);
+        addCheck('Pulso em STOP (%I0.0) desliga %Q0.0 sem religar', !sim.Q[0]);
+        sim.I[1] = true; runSteps(sim, 2); sim.I[1] = false; sim.I[2] = true; runSteps(sim, 2);
+        addCheck('EMERG (%I0.2) derruba %Q0.0 imediatamente', !sim.Q[0]);
+      } else if (id === 2) {
+        sim.I[1] = true; runSteps(sim, 2); sim.I[1] = false; runSteps(sim, 2);
+        addCheck('START_1 (%I0.1) liga e retém %Q0.1 (Horário)', sim.Q[1] && !sim.Q[2]);
+        sim.I[3] = true; runSteps(sim, 2);
+        addCheck('Intertravamento impede %Q0.2 ligar enquanto %Q0.1 está ativo', sim.Q[1] && !sim.Q[2]);
+        sim.I[3] = false; sim.I[0] = true; runSteps(sim, 2); sim.I[0] = false; runSteps(sim, 2);
+        addCheck('STOP (%I0.0) para o motor', !sim.Q[1] && !sim.Q[2]);
+        sim.I[3] = true; runSteps(sim, 2); sim.I[3] = false; runSteps(sim, 2);
+        addCheck('Após parar, START_2 (%I0.3) liga %Q0.2 (Anti-horário)', !sim.Q[1] && sim.Q[2]);
+      } else if (id === 3) {
+        sim.I[1] = true; runSteps(sim, 2, 50); sim.I[1] = false; runSteps(sim, 10, 50);
+        addCheck('Antes de 3000 ms: %Q0.0 ligado e %Q0.1 ainda desligado', sim.Q[0] && !sim.Q[1]);
+        runSteps(sim, 60, 50);
+        addCheck('Após 3000 ms: %Q0.1 ligado automaticamente', sim.Q[0] && sim.Q[1]);
+        sim.I[0] = true; runSteps(sim, 2, 50); sim.I[0] = false; runSteps(sim, 2, 50);
+        addCheck('STOP (%I0.0) desliga %Q0.0 e %Q0.1 e zera o timer', !sim.Q[0] && !sim.Q[1]);
+      } else if (id === 4) {
+        sim.I[5] = true; runSteps(sim, 3, 50);
+        addCheck('Com %I0.5=1: equipamento %Q0.0 e ventilador %Q0.1 ligados', sim.Q[0] && sim.Q[1]);
+        sim.I[5] = false; runSteps(sim, 10, 50);
+        addCheck('Após desligar %I0.5 (500 ms): %Q0.0=0 mas %Q0.1 continua ligado', !sim.Q[0] && sim.Q[1]);
+        runSteps(sim, 65, 50);
+        addCheck('Após 3000 ms de pós-ventilação: %Q0.1 desliga automaticamente', !sim.Q[0] && !sim.Q[1]);
+      } else if (id === 5) {
+        sim.I[1] = true; runSteps(sim, 2, 50); sim.I[1] = false; runSteps(sim, 10, 50);
+        addCheck('Partida em Estrela: %Q0.0=1, %Q0.1=1 e %Q0.2=0', sim.Q[0] && sim.Q[1] && !sim.Q[2]);
+        let overlap = false;
+        for (let i = 0; i < 92; i++) { executeScan(rungs, sim, 50); if (sim.Q[1] && sim.Q[2]) overlap = true; }
+        addCheck('Pausa de 500 ms (~5,2 s): %Q0.0=1 com %Q0.1=0 e %Q0.2=0', sim.Q[0] && !sim.Q[1] && !sim.Q[2]);
+        for (let i = 0; i < 15; i++) { executeScan(rungs, sim, 50); if (sim.Q[1] && sim.Q[2]) overlap = true; }
+        addCheck('Regime Triângulo (> 5,5 s): %Q0.0=1, %Q0.1=0 e %Q0.2=1 sem sobreposição', sim.Q[0] && !sim.Q[1] && sim.Q[2] && !overlap);
+        sim.I[2] = true; runSteps(sim, 2, 50); sim.I[2] = false; runSteps(sim, 2, 50);
+        addCheck('EMERG (%I0.2) derruba todas as saídas e zera %TM0/%TM1', !sim.Q[0] && !sim.Q[1] && !sim.Q[2] && sim.TM['%TM0'].et === 0 && sim.TM['%TM1'].et === 0);
+      } else if (id === 6) {
+        runSteps(sim, 2); addCheck('Inicia com %Q0.0 desligado', !sim.Q[0]);
+        sim.I[1] = true; runSteps(sim, 3); sim.I[1] = false; runSteps(sim, 2);
+        addCheck('1º pulso em START_1 (%I0.1) liga %Q0.0 e mantém', sim.Q[0]);
+        sim.I[1] = true; runSteps(sim, 3); sim.I[1] = false; runSteps(sim, 2);
+        addCheck('2º pulso em START_1 (%I0.1) desliga %Q0.0 e mantém', !sim.Q[0]);
+      } else if (id === 7) {
+        sim.I[1] = true; runSteps(sim, 2); sim.I[1] = false; runSteps(sim, 2);
+        addCheck('START_1 (%I0.1) liga esteira %Q0.0', sim.Q[0]);
+        for (let b = 0; b < 5; b++) { sim.I[5] = true; runSteps(sim, 2); sim.I[5] = false; runSteps(sim, 2); }
+        addCheck('Após 5 pulsos em %I0.5: esteira %Q0.0 para e %Q0.3 (lote cheio) acende', !sim.Q[0] && sim.Q[3]);
+        sim.I[3] = true; runSteps(sim, 2); sim.I[3] = false; runSteps(sim, 2);
+        addCheck('Pulso em START_2 (%I0.3) reseta %C0 e apaga %Q0.3', sim.C['%C0'].cv === 0 && !sim.Q[3]);
+      } else if (id === 8) {
+        sim.IW0 = 500; runSteps(sim, 2); addCheck('Em 50% (500): bomba %Q0.1 inicia desligada', !sim.Q[1]);
+        sim.IW0 = 250; runSteps(sim, 2); addCheck('Em 25% (<= 300): bomba %Q0.1 liga', sim.Q[1]);
+        sim.IW0 = 550; runSteps(sim, 2); addCheck('Subindo para 55% (histerese): bomba %Q0.1 permanece ligada', sim.Q[1]);
+        sim.IW0 = 850; runSteps(sim, 2); addCheck('Em 85% (>= 800): bomba %Q0.1 desliga', !sim.Q[1]);
+        sim.IW0 = 500; runSteps(sim, 2); addCheck('Descendo para 50% (histerese): bomba %Q0.1 permanece desligada', !sim.Q[1]);
+      }
+
+      const allOk = checks.every(c => c.ok);
+      area.innerHTML = `
+        <div class="alert-box ${allOk ? 'alert-ok' : 'alert-err'}" style="margin-bottom:6px;">
+          ${allOk ? '✓ APROVADO! Sua lógica passou em todos os testes do desafio.' : '✕ Ainda há pendências. Veja o checklist abaixo e ajuste sua lógica:'}
+        </div>
+        <ul class="check-list">
+          ${checks.map(c => `<li class="${c.ok?'pass':'fail'}">${c.ok?'✓':'✕'} ${c.label}</li>`).join('')}
+        </ul>
+      `;
+      area.classList.remove('hidden');
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').classList.remove('hidden');
+    });
+    document.getElementById('btnInstallApp').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBanner').classList.add('hidden');
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      });
+    }
+
+    selectChallenge();
+    updateModeUI();
+    renderAll();
+  </script>
+</body>
+</html>
